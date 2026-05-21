@@ -1,12 +1,16 @@
 ---
-name: makke-html-slides
-version: 1.1.0
-description: "Generate a 16:9 presentation deck as a single self-contained HTML file from an article, PRD, or outline. Inlines images as base64 (no external assets), ships with lightbox (click image → original size), fullscreen presentation mode (F to enter, Esc to exit, instant slide-snap transitions), in-browser edit mode (designMode + drag-drop image replace), and export-HTML button. Style: Marco minimal — solid flat colors, no gradient fills, aurora-blue + N-scale neutrals, PingFang SC + DIN numbers + JetBrains Mono meta, mandatory @Marco signature top-left. Use when user asks to make slides / deck / 演讲稿 / 演示用 HTML / 汇报 deck from an existing article (especially Feishu wiki / docx), wants HTML output (not pptx), wants lightbox / fullscreen / live editing built in. Do NOT use for: single-screen UI mockup (use ui-ux-pro-max), wireframe flow canvas (use dewu-wireframe-flow)."
+name: ppt-html
+version: 1.2.0
+description: >
+  Generate a 16:9 presentation deck as a single self-contained HTML file.
+  Inlines images as base64, ships with lightbox / fullscreen / edit-and-export.
+  Trigger on: slides / deck / 演讲稿 / 演示文档 / 汇报 deck
+  Skip: pptx output, UI mockup (use ui-ux-pro-max), wireframe canvas (use dewu-wireframe-flow).
 ---
 
-# makke HTML Slides
+# ppt-html
 
-Single self-contained HTML deck. 16:9 fixed slides. Inlined base64 images. Built-in lightbox, fullscreen, edit-and-export. Marco-minimal aesthetic.
+Poizon aesthetic HTML Slides. Single self-contained HTML deck. 16:9 fixed slides. Inlined base64 images. Built-in lightbox, fullscreen, edit-and-export.
 
 ## When to invoke
 
@@ -14,6 +18,12 @@ Single self-contained HTML deck. 16:9 fixed slides. Inlined base64 images. Built
 - User wants a 16:9 presentation that opens in any browser with no dependencies
 - User wants to be able to edit text in-browser and re-export
 - User wants images that click-to-zoom to original
+
+### Example invocations
+
+- User: "把这篇飞书文档转成汇报 slides" → Read source via lark-cli, decompose sections, build via Python
+- User: "这个 PRD 做个演示 deck" → Same flow, output `<topic>-slides.html`
+- User: "用这篇文章生成演讲稿" → Same flow, source can be markdown or pasted text
 
 ## Output
 
@@ -33,7 +43,7 @@ Single self-contained HTML deck. 16:9 fixed slides. Inlined base64 images. Built
   - Mono: `JetBrains Mono` for kicker, meta, page footer
   - **No script / handwritten / cursive fonts** ever.
 - **Accent color**: aurora blue `#01C2C3` only on most-important CTA per slide, "今天主讲" pills, key data callouts. Never as panel background fill.
-- **`@Marco` signature top-left of every slide** — `position: absolute; top:18px; left:24px;` 11px JetBrains Mono, `rgba(20,21,26,0.5)` (or `rgba(255,255,255,.55)` on dark cover). Accent ✦ glyph before name.
+- **`@StewieY` signature top-left of every slide** — `position: absolute; top:18px; left:24px;` 11px JetBrains Mono, `rgba(20,21,26,0.5)` (or `rgba(255,255,255,.55)` on dark cover). Accent ✦ glyph before name.
 - **Page number bottom-right only** — `slide-foot` right-aligned, monospace 11px, `NN / TOTAL` format. No top-right page meta. No bottom-left section labels (don't duplicate the kicker).
 
 ## Color tokens
@@ -76,7 +86,7 @@ Cover h1 / "大字 hero" pages can go up to 96–140px.
 
 | Atom | Class | Purpose |
 |---|---|---|
-| Cover slide | `.slide.cover.no-pad` | Dark hero. Title H1 + Marco speaker block |
+| Cover slide | `.slide.cover.no-pad` | Dark hero. Title H1 + StewieY speaker block |
 | Section divider | `.slide.divider-slide.no-pad` | Big rotated section number + Chinese title |
 | Content slide | `.slide` | Default 1280×720 with 64×80 padding |
 | Slide head | `.slide-head` | Top row: kicker (left) — empty/btn (right) |
@@ -124,7 +134,7 @@ Multi-image grids (2-up / 3-up / 4-up) use `.grid-2 / .grid-3 / .grid-4` regardl
 ## Built-in features (mandatory)
 
 ### Signature
-Every slide carries `<div class="signature">✦ @Marco</div>` at top-left. Color flips to `rgba(255,255,255,.55)` on dark cover slides via `.cover .signature` rule.
+Every slide carries `<div class="signature">✦ @StewieY</div>` at top-left. Color flips to `rgba(255,255,255,.55)` on dark cover slides via `.cover .signature` rule.
 
 ### Lightbox
 Every `.image-slot` gets `data-lightbox="<token>"`. A delegated click handler opens a fullscreen overlay showing the same `<img>` at full size. Close: click anywhere or `Esc`.
@@ -172,7 +182,7 @@ const io = new IntersectionObserver(entries => {
 
 ## Recipe
 
-1. **Read the source doc**. If it's a Feishu wiki, use `lark-cli wiki spaces get_node` to get the obj_token, then `lark-cli docs +fetch --doc <token> --format pretty`. Save full text to `/tmp/article.md` as ground truth.
+1. **Read the source doc**. If it's a Feishu wiki, use `lark-cli wiki spaces get_node` to get the obj_token, then `lark-cli docs +fetch --doc <token> --format pretty`. Save full text to `/tmp/article.md` as ground truth. **如果 lark-cli 失败（token 过期、权限不足等），手动复制粘贴源文档内容到 `/tmp/article.md`。**
 
 2. **Decompose into sections** mirroring article structure. Plan slides:
    - 1 cover slide
@@ -182,7 +192,7 @@ const io = new IntersectionObserver(entries => {
 
 3. **For each image referenced** in the article (`<image token="...">` or `【图】`):
    - Download via `lark-cli docs +media-download --token TOK --as user --output _imgs/TOK.png`
-   - Convert PNG → JPG with `sips -s format jpeg -s formatOptions 70 ...` (typical 70% gives 200-700KB each)
+   - Convert PNG → JPG: macOS `sips -s format jpeg -s formatOptions 70 ...` or cross-platform `convert ... -quality 70 ...` (ImageMagick). Typical 70% gives 200-700KB each
    - Decide layout: ratio ≥ 1.6 → full-bleed hero page; ratio < 1.6 → layout-B page
 
 4. **Build via Python script** (recommended pattern):
@@ -196,13 +206,7 @@ const io = new IntersectionObserver(entries => {
    - Cover and closing have their own `cover-foot` indicator (don't add `.slide-foot`)
    - Every other slide gets `<div class="slide-foot"><div class="r">NN / TOTAL</div></div>`
 
-6. **Verify before delivery**:
-   - All images are inlined as `data:image/jpeg;base64,...` (grep)
-   - All `.image-slot` have `data-lightbox="..."` (clickable to zoom)
-   - `@Marco` signature on every slide (count = total slides)
-   - No `linear-gradient` color fills (only structural grid/hatch patterns OK)
-   - Page numbers are bottom-right only (no top-right meta in `.slide-head`)
-   - Press `F` then `→` works from S01 (the IO bug fix is in place)
+6. **Verify before delivery** → Run the full [Checklist before delivering](#checklist-before-delivering) below.
 
 ## Faithfulness rules (no fabrication)
 
@@ -211,13 +215,13 @@ const io = new IntersectionObserver(entries => {
 - **Don't paraphrase to "sound smarter"**. Quote the source's wording when in doubt.
 - **Don't add fake numbers / stats** for visual padding ("70 / 30", "−50%", "5–10 分钟") unless the source explicitly cites them.
 - When the article has `【图】` placeholder but no actual image — leave a `.image-slot` placeholder with the description text. Don't generate the image.
-- When the article links to local files like `file:///Users/cici/Claude/foo.html`, render as a clickable button — **don't show the raw path** anywhere.
+- When the article links to local files like `file:///path/to/foo.html`, render as a clickable button — **don't show the raw path** anywhere.
 
 ## Speaker / cover identity
 
 Default speaker block on cover:
 ```
-马可 · @Marco
+斯图伊 · @StewieY
 体验设计专家 · 设计部 AIGC 研究负责人
 ```
 
@@ -234,7 +238,6 @@ In present mode, all four are hidden via `body.present .toolbar { display:none !
 ## Reference
 
 - `reference/build_deck.py` — Python builder template (CSS + JS + slide-helper functions baked in)
-- `reference/SAMPLE.md` — what a produced deck looks like, by section type
 
 When taking on a new article, copy `build_deck.py` to `<workdir>/_imgs/build_deck.py`, replace the `slides` list, run, ship.
 
@@ -244,7 +247,7 @@ When taking on a new article, copy `build_deck.py` to `<workdir>/_imgs/build_dec
 - [ ] All images inline base64 (no external URLs except Google Fonts CDN)
 - [ ] Cover + closing slides use `.cover` style with their own `cover-foot`
 - [ ] Every other slide has `.slide-foot > .r` page number bottom-right
-- [ ] Every slide has `✦ @Marco` signature top-left
+- [ ] Every slide has `✦ @StewieY` signature top-left
 - [ ] No `linear-gradient(...)` color fills (grep returns only structural patterns)
 - [ ] Toolbar present in top-right (4 buttons)
 - [ ] Lightbox: click any image opens fullscreen overlay

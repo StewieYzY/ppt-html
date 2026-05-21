@@ -1,6 +1,6 @@
-# makke-html-slides
+# ppt-html
 
-Marco's personal Claude Code skill for turning articles / PRDs / Feishu docs into single-file 16:9 HTML decks.
+StewieY's personal Claude Code skill for turning articles / PRDs / Feishu docs into single-file 16:9 HTML decks.
 
 ## What you get
 
@@ -12,20 +12,20 @@ One self-contained `.html` file — no external assets — with:
 - **In-browser edit mode** — `designMode` toggle for inline text editing, drag-drop to replace images
 - **Export HTML** — re-serialize the live DOM with edits baked in
 
-Visual language: Marco minimal — solid flat colors (no gradient fills), aurora-blue + N-scale neutrals, PingFang SC + DIN Alternate + JetBrains Mono, mandatory `@Marco` signature top-left.
+Visual language: Poizon aesthetic — solid flat colors (no gradient fills), aurora-blue + N-scale neutrals, PingFang SC + DIN Alternate + JetBrains Mono, mandatory `@StewieY` signature top-left.
 
 ## Install
 
 ### Claude Code
 
 ```bash
-git clone https://gitee.com/Marco_makke/makke-html-slides.git ~/.claude/skills/makke-html-slides
+git clone https://github.com/StewieYang/ppt-html.git ~/.claude/skills/ppt-html
 ```
 
 ### Update later
 
 ```bash
-cd ~/.claude/skills/makke-html-slides && git pull
+cd ~/.claude/skills/ppt-html && git pull
 ```
 
 ## How to invoke

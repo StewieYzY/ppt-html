@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """Build the AI design prototype slides deck.
-- 58 slides matching latest article (v3)
 - Inline all images as base64
 - Lightbox (click image → full-size view)
 - Fullscreen presentation mode (F to enter, Esc to exit)
 - Layout B: left text + right image for narrow images (avoids horizontal whitespace)
 - Bug fixed: IntersectionObserver disabled in present mode (was jumping to last slide)
 """
+import argparse
 import base64
 from pathlib import Path
 
-IMG_DIR = Path('/Users/cici/Claude/_imgs')
-OUT = Path('/Users/cici/Claude/ai-design-prototype-slides.html')
+parser = argparse.ArgumentParser(description='Build slides deck HTML')
+parser.add_argument('--img-dir', default=Path(__file__).parent, type=Path,
+                    help='Directory containing image files (default: script directory)')
+parser.add_argument('--output', default=Path(__file__).parent.parent / 'output-slides.html', type=Path,
+                    help='Output HTML file path (default: ../output-slides.html)')
+args = parser.parse_args()
+
+IMG_DIR = args.img_dir
+OUT = args.output
 
 
 def img_data_url(token: str) -> str:
@@ -422,7 +429,7 @@ def page_foot(n):
 def slide_html(idx, content, *, divider=False, cover=False):
     cls = 'slide cover no-pad' if cover else ('slide divider-slide no-pad' if divider else 'slide')
     return f'''  <section class="{cls}" id="s{idx:02d}">
-    <div class="signature">✦ @Marco</div>
+    <div class="signature">✦ @StewieY</div>
 {content}
   </section>'''
 
@@ -473,7 +480,7 @@ def slide_image_hero(idx, *, kicker, kicker_label, h2, sub_html='', image_token,
 
 slides = []
 
-# ---------- S01 Cover (with marco quote) ----------
+# ---------- S01 Cover ----------
 slides.append(slide_html(1, '''    <div class="grid-bg"></div>
     <div class="corner-mark"></div>
     <div class="corner-mark-bl"></div>
@@ -488,7 +495,7 @@ slides.append(slide_html(1, '''    <div class="grid-bg"></div>
       </div>
       <div class="cover-foot">
         <div>
-          <div style="font-size:18px;color:#fff;font-weight:500;margin-bottom:6px">马可 · @Marco</div>
+          <div style="font-size:18px;color:#fff;font-weight:500;margin-bottom:6px">斯图伊 · @StewieY</div>
           <div class="meta" style="color:rgba(255,255,255,.55)">体验设计专家 · 设计部 AIGC 研究负责人</div>
         </div>
         <div>
@@ -646,7 +653,7 @@ slides.append(slide_image_hero(
     kicker='1.3', kicker_label='WIREFRAME FLOW · DEMO',
     h2='生成核心链路原型',
     image_token='LwwIbP05YoYsKSx7iltc6Totnlc',
-    button_html='<a href="file:///Users/cici/Claude/airbnb-booking-flow-wireframe-flow.html" target="_blank" class="btn-link sm">看 Demo →</a>',
+    button_html='<a href="file:///path/to/your-demo.html" target="_blank" class="btn-link sm">看 Demo →</a>',
     dense_head=True,
 ))
 
@@ -656,7 +663,7 @@ slides.append(slide_image_hero(
     kicker='1.3', kicker_label='INTERACTIVE PROTOTYPE · DEMO',
     h2='生成可交互原型',
     image_token='KO2DbZiWRoiRrUxaiYdcQGgKn8b',
-    button_html='<a href="file:///Users/cici/Claude/airbnb-booking-flow-prototype.html" target="_blank" class="btn-link sm">看 Demo →</a>',
+    button_html='<a href="file:///path/to/your-demo.html" target="_blank" class="btn-link sm">看 Demo →</a>',
     dense_head=True,
 ))
 
@@ -666,7 +673,7 @@ slides.append(slide_image_hero(
     kicker='1.3', kicker_label='MOTION VARIANTS · DEMO',
     h2='多方案动效对比',
     image_token='Hu51byWd1oqjw2xHvzicn9O9nBe',
-    button_html='<a href="file:///Users/cici/Claude/airbnb-booking-success-motion-variants.html" target="_blank" class="btn-link sm">看 Demo →</a>',
+    button_html='<a href="file:///path/to/your-demo.html" target="_blank" class="btn-link sm">看 Demo →</a>',
     dense_head=True,
 ))
 
@@ -1106,7 +1113,7 @@ slides.append(slide_image_hero(
     kicker='5.6', kicker_label='FINAL · INTERACTIVE PROTOTYPE',
     h2='最终调试后的效果 + <span class="accent">可交互原型</span>',
     image_token='W7d2bWyRuo6votxbsGucJSldnQb',
-    button_html='<a href="file:///Users/cici/Claude/wish-sticky-note-prototype.html" target="_blank" class="btn-link sm">看 Demo →</a>',
+    button_html='<a href="file:///path/to/your-demo.html" target="_blank" class="btn-link sm">看 Demo →</a>',
     dense_head=True,
 ))
 
@@ -1158,7 +1165,7 @@ slides.append(slide_image_hero(
     h2='设计原型可以<span class="accent">高度定制化</span>',
     sub_html='增加标注 / 多方案 / 配色 / 动效等，都可以现写。',
     image_token='JVkQb7kJzoAhyaxXrTjc1DfOn5c',
-    button_html='<a href="file:///Users/cici/Claude/meihao-scratch-demo-ipad.html" target="_blank" class="btn-link sm">看大屏适配案例 →</a>',
+    button_html='<a href="file:///path/to/your-demo.html" target="_blank" class="btn-link sm">看大屏适配案例 →</a>',
     dense_head=True,
 ))
 
